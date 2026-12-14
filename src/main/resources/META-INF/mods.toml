@@ -6,6 +6,7 @@ license="MIT"
 modId="vaultresourcefinder"
 version="${file.jarVersion}"
 displayName="Vault Resource Finder (宝库资源查询助手)"
+logoFile="logo.png"
 authors="VaultResourceFinder"
 displayTest="IGNORE_ALL_VERSION"
 description='''

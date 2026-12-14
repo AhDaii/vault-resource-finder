@@ -66,11 +66,8 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('test', Test) {
     useJUnitPlatform()
     def genDirOverride = System.getProperty('vrf.test.genDir') ?: System.getenv('VRF_TEST_GEN_DIR')
-    def defaultLocalGen = file('../资料/_analysis/gen_full/the_vault/gen')
     if (genDirOverride) {
         systemProperty 'vrf.test.genDir', file(genDirOverride).absolutePath
-    } else if (defaultLocalGen.isDirectory()) {
-        systemProperty 'vrf.test.genDir', defaultLocalGen.absolutePath
     }
     testLogging {
         events 'passed', 'skipped', 'failed'
