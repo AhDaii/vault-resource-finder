@@ -1,62 +1,129 @@
-# Vault Resource Finder (宝库资源查询助手)
+# Vault Resource Finder
 
 [![CI](https://github.com/AhDaii/vault-resource-finder/actions/workflows/ci.yml/badge.svg)](https://github.com/AhDaii/vault-resource-finder/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/AhDaii/vault-resource-finder)](https://github.com/AhDaii/vault-resource-finder/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-面向 **Minecraft 1.18.2 / Forge 40.3.11 / Vault Hunters 3 (含 Remastered / 迪克猎人整合包)** 的**纯客户端**宝库资源查询与实时追踪 Mod。
+**English** | [简体中文](README.zh-CN.md)
 
-运行时动态读取客户端 `config/the_vault/gen/` 配置与 `.nbt` 房间结构，无需硬编码数据表，随整合包配置更新自动生效。
+A **client-side** Minecraft **1.18.2 / Forge 40.3.11** mod for **Vault Hunters 3** that tells you at a glance which Vault themes and rooms contain any block, ore, or loot item — complete with interactive 2D `.nbt` room minimaps, vanilla-style JEI integration, and real-time in-Vault item tracking.
 
-## 核心功能
+> **Dynamic by design:** Vault Resource Finder parses your local `config/the_vault/gen/` registries, template pools, palettes, loot tables, level locks, and `.nbt` structures directly at runtime. There are no hardcoded item tables, so configuration updates take effect automatically.
 
-1. **三栏宝库资源查询**
-   - 支持 **中文、全拼、拼音首字母（如 `bzh`、`zsk`）、多音字、`ü → v/u`、汉字拼音混输、英文 ID 与 `@模组`** 检索，并提供「全部 / 背包 / ★追踪」快捷筛选。
-   - **宝库等级自动跟随**：在宝库外自动读取玩家当前宝库等级（`玩家 Lv.XX`），进入宝库后自动跟随本场宝库等级（`本宝库 Lv.XX`）并高亮当前宝库主题；仍支持点击 `-` / `+`（按住 Shift 每次 `±1`）临时预览其他等级，点击中间等级标签即可一键恢复自动跟随。
-   - 按宝库主题直观展示 **遇到概率、平均产量/间、房间数量**，以及该宝库下具体哪些房间会出（`普通 / 挑战 / Omega / 原矿`），清晰标出房内保留/转化规则、开箱来源、挖掘掉落与高度范围。
-   - **房间平面小地图**：按需解析 `.nbt` 结构，支持切换「俯视图(去顶)」与「侧切面图」，用粉点标出目标方块/占位符坐标与 `Y` 高度范围。
+---
 
-2. **独立「★ 追踪管理」Tab 页 & 宝库内实时房间指引**
-   - 顶栏提供 **`资源查询`** 与 **`★ 追踪管理 (N/5)`** 双标签页，可集中管理最多 5 种追踪物品、调整 HUD 优先顺序（`↑/↓`）、一键跳转详情或移除，并集成指引面板 / 3D 标点 / 提示音 / 主世界预览 / 清空开关（配置自动保存在 `config/vaultresourcefinder_tracked.json`）。
-   - **进入宝库自动简报**：读取当前宝库主题与等级，开局即告知追踪目标在本场宝库的遇到概率及重点房间类型。
-   - **实时房间雷达 & 右侧精简 HUD**：利用区块调色板预筛选低开销扫描当前房间与周围相邻房间：
-     - **当前房间发现目标**：播放提示音（可关）+ 顶部发现提示条 + 实时相对方向箭头（`↑ ↗ → ...`）、距离与上下高度差。
-     - **隔壁房间发现目标**：HUD 直接提示如 `↗ 右前方隔壁房有 · 约46格`。
-     - **开箱类与挖掘类物品**：自动反查对应宝库箱子（生命箱 / 镀金箱 / 华丽箱 / 木头箱 / 挖掘场沙堆等）或矿石方块并实时定位。
-     - **可选 3D 房间内高亮框**：在当前房间为发现的目标绘制柔和 3D 线框，高处或遮挡位置一目了然。
+## Visual Overview & Feature Walkthrough
 
-3. **原版风格 JEI 软集成**
-   - 在 JEI 中对着物品按 **`R`** 查看获取方式时，新增原版浅灰浮雕风格的 **「宝库哪里出」** 标签页，可直接跳转完整图鉴与小地图或一键追踪（未装 JEI 时自动跳过）。
+### 1. Three-Column Vault Resource Explorer
 
-## 快捷键与指令
+![Vault Resource Explorer](docs/images/explorer-en.png)
 
-- **`K`**（可在控制设置中自定义）：打开查询界面；在背包/箱子/祭坛/JEI 中**鼠标悬停物品按 `K`** 直接查询该物品。
-- `/vrf` 或 `/vaultfinder` — 打开资源查询界面
-- `/vrf tracked` 或 `/vrf manage` — 直接打开「★ 追踪管理」Tab 页
-- `/vrf 孢子花` / `/vrf bzh` / `/vrf baozihua` — 直接搜索指定物品
-- `/vrf track` — 追踪 / 取消追踪当前主手物品
-- `/vrf untrack` — 清空所有追踪物品
-- `/vrf hud` / `/vrf hud test` — 开关指引面板 / 开关主世界预览模式
-- `/vrf marker` — 开关 3D 高亮标点
-- `/vrf sound` — 开关进房发现提示音
-- `/vrf reload` — 清空缓存并重新读取 `config/the_vault/gen`
+Press **`K`** anywhere (or hover an item in any inventory/container/JEI and press **`K`**) to open the three-column master-detail explorer:
 
-## 安装
+- **Left Column — Instant Item Search**:
+  - Supports **localized names, registry IDs, `@mod` filtering**, and **Chinese Pinyin** (full Pinyin, initials like `bzh` / `zsk`, polyphones, `ü → v/u`, and mixed input).
+  - Quick toggle pills let you switch between **All** indexed Vault items, items currently in your **Inventory (`Inv`)**, or **Tracked (`★N`)** items.
+- **Center Column — Ranked Vault Themes**:
+  - Ranks every Vault theme where the selected item appears by **Average Yield per Room** or **Find Chance per Room**.
+  - Shows each theme's official color stripe, category tag (`Classic` / `Raw` / `Architect`), probability bar, and matching room count.
+  - When you are currently inside a Vault, your active theme is highlighted with a green **`Now`** badge.
+  - The **`Hide Rare <1%`** toggle filters out noise from themes where an item only appears via ultra-rare Omega rooms.
+- **Right Column — Matching Rooms & Interactive Minimap**:
+  - Lists every matching room inside the selected theme with room category tags (`Common`, `Challenge`, `Omega`, `Raw`, `Start`), room spawn weight, source breakdown (`Built-in`, `Room Props`, `Chests`, `Mining`), exact palette retention math (e.g. `~13.0/room (39 placed, 33% kept)`), and `Y` elevation range.
+  - Clicking any room loads its real `.nbt` blueprint in the bottom-right minimap with pink markers pinpointing target blocks or placeholder spots.
+- **Automatic Vault Level Sync**:
+  - **Outside a Vault**: automatically syncs to your **Player Vault Level** (`Player Lv.XX`).
+  - **Inside a Vault**: automatically switches to the **Active Vault Level** (`Vault Lv.XX`).
+  - Use **`-` / `+`** (hold `Shift` for `±1`) at any time to preview unlocks and loot tables for any level (`0–100`), and click the level pill to snap right back to auto-sync.
 
-- 纯客户端 Mod（`displayTest="IGNORE_ALL_VERSION"`），联机服务器**无需**安装。
-- 前往 [Releases](https://github.com/AhDaii/vault-resource-finder/releases) 下载 `vaultresourcefinder-1.18.2-*.jar` 并放入客户端 `mods/` 目录即可。
+---
 
-## 本地构建与测试
+### 2. Dedicated `★ Tracked` Management Tab
 
-需要 **JDK 17**。
+![Tracked Items Management Tab](docs/images/tracked-en.png)
+
+Switch to the **`★ Tracked`** tab in the header bar (or run `/vrf tracked`) to manage everything related to item tracking in one workspace:
+
+- **Up to 5 Tracked Targets**: Saved automatically to `config/vaultresourcefinder_tracked.json` and restored across sessions.
+- **Centralized Control Strip**: Shows your active Vault or Player level context on the left, with one-click toggles on the right for **`HUD`**, **`3D`**, **`Ping`**, **`Preview`** (Overworld testing mode), and **`Clear All`**.
+- **Rich Item Cards**:
+  - Live status badges (`Here ×21`, `Next ×4`, `In this Vault · 94.2%`, or `Not in regular rooms here`).
+  - Top 3 recommended Vault themes at the selected level.
+  - Transparent radar watch targets showing the exact world blocks and Vault chests scanned for that item.
+  - Per-item **`↑` / `↓`** priority controls (sets display order in the in-Vault HUD), **`Inspect`** (jumps back to Search with the item selected), and **`Remove`**.
+
+---
+
+### 3. Real-Time In-Vault Room Radar, HUD & 3D Markers
+
+![In-Vault Tracker HUD and 3D Markers](docs/images/tracker-hud-en.png)
+
+Once you enter a Vault with tracked items enabled, Vault Resource Finder provides three layers of non-intrusive guidance:
+
+1. **Vault Entry Briefing**: Reads the active Vault theme and level on entry and prints a concise summary in chat telling you which tracked items can spawn in this Vault and which room types to look out for.
+2. **Low-Overhead Room Radar & Compact HUD**: Scans a 5-chunk radius every 0.5 seconds using Minecraft's native chunk-section palette pre-check (`LevelChunkSection.maybeHas`), grouping matches by Vault room grid cells:
+   - **Current Room Hit**: Plays a gentle chime (optional), displays a discovery banner, and shows a live 8-way direction arrow (`↑ ↗ → ...`), distance, and vertical offset (e.g. `+9m up` for ceiling Spore Blossoms).
+   - **Adjacent Room Alert**: Points toward loaded neighboring rooms containing a tracked block or ore (e.g. `↗ Front-Right room · ~42m`).
+   - **Automatic Ore & Chest Mapping**: Tracking mined drops (e.g. `Diamond`, `Larimar Gem`, `Glow Berries`) automatically watches their source ore/plant blocks; tracking chest loot highlights the exact Vault chest types that can drop it (`Living`, `Gilded`, `Ornate`, `Wooden`, `Digsite Sand`, etc.).
+3. **Optional 3D Wireframe Markers**: Renders soft 3D outlines around discovered blocks and chests inside your current room so ceiling or recessed targets are easy to spot.
+
+> **Client-side boundary:** Vault Hunters 3 servers do not sync distant ungenerated/unloaded rooms or seeds to clients, so the radar detects targets once their room chunks are loaded (current and adjacent rooms).
+
+---
+
+### 4. Vanilla-Style JEI Integration & Dual-View Room Minimap
+
+![JEI Integration and Dual-View Minimap](docs/images/jei-en.png)
+
+- **JEI "Vault Sources" Tab**: When JEI is installed, pressing **`R`** on any Vault-obtainable item shows a vanilla beveled light-gray **"Vault Sources"** recipe tab with the top 4 Vault themes, key rooms, and direct **`Open Explorer & Map ↗`** and **`☆ Track`** buttons. If JEI is absent, this integration is cleanly skipped.
+- **Dual-View `.nbt` Room Minimap**: Click the room preview in the explorer to toggle between:
+  - **Top View (Roof Stripped)** — automatically peels away the solid ceiling shell to expose interior corridors and target coordinates.
+  - **Side Cross-Section** — shows the vertical `Y` profile of the room so you immediately know whether to look near the floor, mid-level, or ceiling.
+
+---
+
+## Controls & Commands
+
+| Input / Command | Action |
+| --- | --- |
+| **`K`** *(rebindable)* | Open Vault Resource Finder; hover any item in inventory/containers/JEI and press `K` for direct lookup |
+| **`Ctrl + F`** *(in UI)* | Jump to Search tab and focus the search bar |
+| **`↑` / `↓`** *(in Search)* | Navigate through filtered items |
+| `/vrf` or `/vaultfinder` | Open the Resource Search tab |
+| `/vrf tracked` or `/vrf manage` | Open the `★ Tracked` management tab directly |
+| `/vrf <query>` | Open Search pre-filled with a name, ID, or Pinyin query (e.g. `/vrf diamond_ore`) |
+| `/vrf track` | Toggle tracking for the item held in your main hand |
+| `/vrf untrack` | Clear all tracked items |
+| `/vrf hud` | Toggle the right-side in-Vault tracker HUD |
+| `/vrf hud test` | Toggle Overworld preview mode to test the radar & 3D markers outside a Vault |
+| `/vrf marker` | Toggle 3D wireframe room markers |
+| `/vrf sound` | Toggle room discovery chime |
+| `/vrf reload` | Clear structure cache and reload `config/the_vault/gen/` |
+
+---
+
+## Installation & Configuration
+
+1. **Client-side only** (`displayTest="IGNORE_ALL_VERSION"`): multiplayer servers do **not** need this mod installed.
+2. Download the latest `vaultresourcefinder-1.18.2-*.jar` from [Releases](https://github.com/AhDaii/vault-resource-finder/releases) and drop it into your client's `mods/` directory.
+3. On first launch, the mod scans `config/the_vault/gen/` in the background and saves a fingerprinted binary cache at `config/vaultresourcefinder_nbt_cache.dat` (~0.3s load on subsequent launches; automatically invalidates whenever `.nbt` files change).
+4. Tracked items and HUD/marker/chime preferences are saved to `config/vaultresourcefinder_tracked.json`.
+
+---
+
+## Building from Source
+
+Requires **JDK 17**.
 
 ```bash
-# 构建并打包（产物输出在 build/libs/）
+# Run unit tests and build the reobfuscated Mod JAR (output in build/libs/)
 ./gradlew build
 
-# 如需运行真实宝库配置全量解析测试，可指定本地 config/the_vault/gen 目录
+# Optional: run full integration tests against a local config/the_vault/gen directory
 ./gradlew test -Dvrf.test.genDir="/path/to/config/the_vault/gen"
 ```
+
+---
 
 ## License
 

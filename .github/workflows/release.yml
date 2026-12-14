@@ -60,10 +60,25 @@ jobs:
         run: |
           TAG="${{ steps.ver.outputs.tag }}"
           JAR_FILE=$(ls build/libs/vaultresourcefinder-*.jar | head -n 1)
+          JAR_NAME=$(basename "$JAR_FILE")
+
+          cat <<EOF > release_notes.md
+          ## Vault Resource Finder ${TAG}
+
+          **English** | Client-side **Minecraft 1.18.2 / Forge 40.3.11** mod for **Vault Hunters 3** (no server installation required).
+          Download \`${JAR_NAME}\` below and place it into your client \`mods/\` folder.
+
+          **简体中文** | 面向 **Minecraft 1.18.2 / Forge 40.3.11 / Vault Hunters 3** 的纯客户端 Mod（联机服务器无需安装）。
+          下载下方 \`${JAR_NAME}\` 并放入客户端 \`mods/\` 目录即可使用。
+
+          ---
+          EOF
+
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$JAR_FILE" build/libs/SHA256SUMS.txt --clobber
           else
             gh release create "$TAG" "$JAR_FILE" build/libs/SHA256SUMS.txt \
               --title "Vault Resource Finder ${TAG}" \
+              --notes-file release_notes.md \
               --generate-notes
           fi
