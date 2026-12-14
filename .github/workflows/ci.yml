@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & Test (Forge 1.18.2)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure gradlew is executable
+        run: chmod +x gradlew
+
+      - name: Run unit tests & build Mod JAR
+        run: ./gradlew test build --no-daemon --console=plain
+
+      - name: Verify built JAR
+        run: |
+          ls -lh build/libs/
+          test "$(ls -1 build/libs/vaultresourcefinder-*.jar | wc -l)" -ge 1
+
+      - name: Upload Mod JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vaultresourcefinder-jar
+          path: build/libs/vaultresourcefinder-*.jar
+          if-no-files-found: error
+          retention-days: 14
